@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Feliz 7 Meses, Deliane 💕</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #0b1020;
+      height: 100%;
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .mensagem {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+    .mensagem h1 {
+      font-size: 3em;
+      margin: 0;
+      text-shadow: 0 0 15px #ff6b6b, 0 0 25px #ffd93d;
+    }
+    .mensagem p {
+      font-size: 1.3em;
+      margin-top: 10px;
+      color: #eee;
+    }
+    .hint {
+      position: absolute;
+      bottom: 15px;
+      width: 100%;
+      font-size: 14px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+  <audio id="music" src="musica.mp3" loop></audio>
+  <canvas id="canvas"></canvas>
+
+  <div class="mensagem">
+    <h1>Feliz 7 Meses, Deliane! 🎆</h1>
+    <p>Que o nosso amor continue a iluminar o céu ✨</p>
+  </div>
+
+  <div class="hint">Clique em qualquer lugar para lançar fogos de artifício 🎇</div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    class Particle {
+      constructor(x, y, angle, speed, color) {
+        this.x = x;
+        this.y = y;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.alpha = 1;
+        this.decay = 0.015 + Math.random() * 0.02;
+        this.size = 2 + Math.random() * 2;
+        this.color = color;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.02; // gravidade
+        this.alpha -= this.decay;
+      }
+      draw(ctx) {
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    class Firework {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.particles = [];
+        const count = 60 + Math.random() * 30;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count;
+          const speed = Math.random() * 4 + 1;
+          this.particles.push(new Particle(x, y, angle, speed, color));
+        }
+      }
+      update() {
+        this.particles.forEach(p => p.update());
+        this.particles = this.particles.filter(p => p.alpha > 0);
+      }
+      draw(ctx) {
+        this.particles.forEach(p => p.draw(ctx));
+      }
+    }
+
+    const fireworks = [];
+    const colors = ["#ff6b6b", "#ffd93d", "#6bcBef", "#b28dff", "#4ade80", "#f472b6", "#f59e0b"];
+
+    function loop() {
+      requestAnimationFrame(loop);
+      ctx.fillStyle = "rgba(0,0,0,0.2)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      fireworks.forEach(f => {
+        f.update();
+        f.draw(ctx);
+      });
+    }
+
+    loop();
+
+    function launch(x, y) {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      fireworks.push(new Firework(x, y, color));
+    }
+
+    canvas.addEventListener("click", e => {
+      launch(e.clientX, e.clientY);
+    });
+
+    // lança alguns fogos automáticos
+    setInterval(() => {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height * 0.5;
+      launch(x, y);
+    }, 1500);
+
+    const music = document.getElementById('music');
+music.play().catch(() => {
+  // autoplay bloqueado, pode-se ativar ao primeiro clique
+  canvas.addEventListener('click', () => music.play());
+});
+
+  </script>
+</body>
+</html>
